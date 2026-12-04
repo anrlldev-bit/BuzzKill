@@ -1,0 +1,43 @@
+PASS new game starts with 0 gold, level 1
+PASS slap hits and kills a common mosquito
+PASS kill pays gold and XP
+PASS clap kills an insect in the clap zone
+PASS clap has a cooldown
+PASS a swing does not hit an insect out of reach
+PASS every insect has flapping wings on top ()
+PASS jump rises over 1 metre (1.29 m)
+PASS shop and fish stall are outside the house
+PASS front doors are open from stage 1
+PASS ghost mosquito turns invisible
+PASS a hit reveals the ghost
+PASS golden mosquito pays a big bounty
+PASS bloated mosquito explodes, kills neighbours, hurts player
+PASS glitch mosquito splits into two
+PASS glitch copies do not split again
+PASS purchase refused without funds
+PASS buy swatter, racket, spray
+PASS cannot buy the same weapon twice
+PASS racket kills and uses battery
+PASS spray hits several insects at once
+PASS bite damages and infects
+PASS medicine lowers disease
+PASS XP levels up and grants skill points
+PASS skill upgrade spends a point
+PASS stage 1 spawns insects
+PASS stage 2 spawns insects
+PASS stage 3 spawns insects
+PASS stage 4 spawns insects
+PASS stage 5 spawns insects
+PASS stage 6 spawns insects
+PASS stage 7 spawns insects
+PASS net collects larvae and removes them from the water
+PASS selling larvae pays gold
+PASS destroying all nests summons the Giant Mosquito
+PASS swarm starts after the boss
+PASS clearing all missions shows Stage Clear
+PASS finishing the final stage shows Victory
+PASS zero health is game over
+PASS save and load round trip
+PASS corrupted save falls back to the backup
+PASS no errors or exceptions logged
+RESULT failures=0 screenshots=51
