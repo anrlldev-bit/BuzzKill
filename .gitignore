@@ -2,10 +2,8 @@ Library/
 Temp/
 Logs/
 obj/
-Build/
-UserSettings/
 *.csproj
 *.sln
 
-BuzzKill-Windows.zip
 *.blend1
+*DoNotShip/
