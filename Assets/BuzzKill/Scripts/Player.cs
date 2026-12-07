@@ -15,6 +15,7 @@ namespace BuzzKill
 
         CharacterController body;
         Transform leftArm, rightArm, held;
+        GameObject openHand, fist, sprayFist;
         ParticleSystem mist;
         float yaw, pitch, fall, bob, sprayTick;
         float leftTimer = 9, rightTimer = 9, clapTimer = 9, pendingSide, pendingTime = -1;
@@ -46,7 +47,12 @@ namespace BuzzKill
             camGo.AddComponent<AudioListener>();
 
             p.leftArm = Models.Spawn("Arm Left", camGo.transform, RestL, 0, false).transform;
-            p.rightArm = Models.Spawn("Arm Right", camGo.transform, RestR, 0, false).transform;
+            p.rightArm = new GameObject("Right Hand").transform;
+            p.rightArm.SetParent(camGo.transform, false);
+            p.rightArm.localPosition = RestR;
+            p.openHand = Models.Spawn("Arm Right", p.rightArm, Vector3.zero, 0, false);
+            p.fist = Models.Spawn("Fist Right", p.rightArm, Vector3.zero, 0, false);
+            p.sprayFist = Models.Spawn("Fist Spray", p.rightArm, Vector3.zero, 0, false);
             p.mist = Fx.Mist(camGo.transform);
             return p;
         }
@@ -108,11 +114,16 @@ namespace BuzzKill
             weapon = w;
             if (held != null) Destroy(held.gameObject);
             held = null;
+            openHand.SetActive(w == Weapon.Hands);
+            sprayFist.SetActive(w == Weapon.Spray);
+            fist.SetActive(w != Weapon.Hands && w != Weapon.Spray);
             if (w != Weapon.Hands)
             {
-                var pos = w == Weapon.Spray ? new Vector3(0, 0.02f, -0.15f) : new Vector3(0, 0.03f, -0.08f);
-                held = Models.Spawn(w.ToString(), rightArm, pos, 0, false).transform;
-                if (w != Weapon.Spray) held.localRotation = Quaternion.Euler(-35, -8, w == Weapon.Net ? 0 : 20) * held.localRotation;
+                // The item sits in the middle of the closed fingers (see arm() in make_assets.py).
+                float ring = w == Weapon.Spray ? 0.047f : 0.031f;
+                held = Models.Spawn(w.ToString(), rightArm, new Vector3(-ring * 0.72f, 0, 0.05f), 0, false, w == Weapon.Spray ? 0.72f : 1f).transform;
+                // Handles leave the fist on the thumb side, leaning forward.
+                if (w != Weapon.Spray) held.localRotation = Quaternion.Euler(-48, -10, 0) * held.localRotation;
             }
             return true;
         }
@@ -372,7 +383,8 @@ namespace BuzzKill
             if (Game.State == GameState.Watch) // raise the wrist to look at the watch
             {
                 leftArm.localPosition = new Vector3(-0.16f, -0.12f, 0.34f);
-                leftArm.localRotation = Quaternion.Euler(10, 70, -10);
+                // forearm across the view, back of the wrist (model -X) towards the eyes
+                leftArm.localRotation = Quaternion.LookRotation(new Vector3(1, 0.2f, 0.1f), Vector3.back) * Quaternion.Euler(0, 0, -90);
             }
         }
 
@@ -384,8 +396,9 @@ namespace BuzzKill
             var pos = rest + idle + new Vector3(-side * 0.2f * s, 0.14f * s, 0.24f * s);
             pos = Vector3.Lerp(pos, new Vector3(side * 0.04f, -0.14f, 0.55f), clap);
             arm.localPosition = pos;
-            // Palms turn inwards for the clap.
-            arm.localRotation = Quaternion.Euler(-18 * s, -side * (28 * s + 6) - side * 20 * clap, side * 55 * clap);
+            // Resting hands show their backs; a hand holding something stays thumb up; a clap turns the palms inwards.
+            float roll = side > 0 && weapon != Weapon.Hands ? 12 : 55;
+            arm.localRotation = Quaternion.Euler(-18 * s, -side * (28 * s + 6) - side * 20 * clap, side * roll * (1 - clap));
         }
 
         public void SwingPose() { rightTimer = 0.12f; }

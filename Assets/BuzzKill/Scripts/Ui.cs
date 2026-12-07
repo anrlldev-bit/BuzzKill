@@ -22,7 +22,7 @@ namespace BuzzKill
         RectTransform screen, hud;
         Font font;
         static readonly Color Outline = new Color(.17f, .1f, .07f, 1f);
-        Sprite round;
+        Sprite round, pill;
         GameState state;
         string page = "";
         string watchTab = "HOME";
@@ -37,6 +37,7 @@ namespace BuzzKill
         {
             font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI Semibold", "Segoe UI", "Arial" }, 32);
             round = Rounded();
+            pill = Rounded(132, 64);
             var go = new GameObject("Canvas");
             canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -53,9 +54,8 @@ namespace BuzzKill
         }
 
         // ------------------------------------------------------------ building blocks
-        static Sprite Rounded()
+        static Sprite Rounded(int size = 48, int r = 14)
         {
-            const int size = 48, r = 14;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
@@ -115,30 +115,74 @@ namespace BuzzKill
             return t;
         }
 
+        Image Pill(Transform parent, float x, float y, float w, float h, Color c, Vector2? anchor = null)
+        {
+            var img = Box(parent, x, y, w, h, c, anchor);
+            img.sprite = pill;
+            img.pixelsPerUnitMultiplier = 128f / h; // corner radius = half the height
+            return img;
+        }
+
+        static string IconFor(string text)
+        {
+            string t = text.ToLowerInvariant();
+            if (t.StartsWith("buy") || t == "equipment" || t == "inventory") return "bag";
+            if (t.StartsWith("main menu") || t == "home" || t.StartsWith("save and quit")) return "home";
+            if (t == "back" || t.StartsWith("close") || t == "cancel") return "back";
+            if (t == "settings") return "gear";
+            if (t == "achievements" || t == "stats") return "trophy";
+            if (t == "skills" || t == "upgrade") return "star";
+            if (t == "quests" || t == "new game") return "pencil";
+            if (t == "stage selection") return "flag";
+            if (t == "exit game") return "door";
+            if (t.StartsWith("restart") || t.StartsWith("refill") || t.StartsWith("reset")) return "restart";
+            if (t.StartsWith("take")) return "plus";
+            if (t == "owned" || t == "holding" || t.StartsWith("yes")) return "check";
+            if (t == "play" || t == "continue" || t == "resume" || t == "start hunting" || t == "next stage") return "play";
+            if (t == "smartwatch") return "star";
+            return null;
+        }
+
+        // Glossy game-style pill with a big icon hanging over its left end.
         Button Btn(Transform parent, string text, float x, float y, float w, float h, Action click, Color? colour = null, bool enabled = true, int size = 28, Vector2? anchor = null)
         {
-            var c = colour ?? Plain;
-            if (c == Card) c = Plain;
-            if (!enabled) c = Hex(0xCDBB9C);
-            var img = Box(parent, x, y, w, h, Color.white, anchor);
-            Rim(img, 3, 0);
-            var lip = img.gameObject.AddComponent<Shadow>();
-            lip.effectColor = Outline;
-            lip.effectDistance = new Vector2(0, enabled ? -9 : -4);
-            var b = img.gameObject.AddComponent<Button>();
+            var asked = colour ?? Plain;
+            var c = !enabled ? Hex(0x9C948A) : asked == Accent ? Hex(0xF79A12) : asked == Danger ? Danger : asked == Teal ? Hex(0x35B56A) : Hex(0x1E92E8);
+            var rim = Pill(parent, x, y, w, h, Outline, anchor);
+            var lip = rim.gameObject.AddComponent<Shadow>();
+            lip.effectColor = new Color(0, 0, 0, .4f);
+            lip.effectDistance = new Vector2(0, -6);
+            var fill = Pill(rim.transform, 5, 5, w - 10, h - 10, Color.white);
+            fill.raycastTarget = false;
+            var b = rim.gameObject.AddComponent<Button>();
+            b.targetGraphic = fill;
             var colors = b.colors;
             colors.fadeDuration = 0f;
             colors.normalColor = colors.selectedColor = colors.disabledColor = c;
-            colors.highlightedColor = Color.Lerp(c, Color.white, 0.4f);
+            colors.highlightedColor = Color.Lerp(c, Color.white, 0.3f);
             colors.pressedColor = Color.Lerp(c, Color.black, 0.2f);
             b.colors = colors;
             b.interactable = enabled;
             b.onClick.AddListener(() => { Sound.Play("click"); click(); });
-            bool light = c.r * 0.3f + c.g * 0.6f + c.b * 0.1f > 0.55f;
-            // A glossy top half; the label sits slightly high because the font's baseline is low.
-            Box(img.transform, 8, 6, w - 16, h * 0.34f, new Color(1, 1, 1, .22f)).raycastTarget = false;
-            var label = Label(img.transform, text, 0, 0, w, h, size, !enabled ? Muted : light ? Ink : Color.white, TextAnchor.MiddleCenter, new Vector2(0.5f, 0.5f), true);
-            label.rectTransform.anchoredPosition = new Vector2(0, 3);
+            Pill(rim.transform, h * 0.3f, 9, w - h * 0.6f, h * 0.28f, new Color(1, 1, 1, .26f)).raycastTarget = false;
+
+            string icon = IconFor(text);
+            float side = h * 1.14f, left = icon == null ? 0 : side * 0.92f;
+            var label = Label(rim.transform, text.ToUpperInvariant().Replace("  ", " ").Replace(' ', ' '), left, 0, w - left - (icon == null ? 0 : h * 0.3f), h, size, Color.white, TextAnchor.MiddleCenter, null, true);
+            label.rectTransform.anchoredPosition = new Vector2(left, 2);
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 14;
+            label.resizeTextMaxSize = size;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            Rim(label, 2, 3);
+            if (icon == null) return b;
+            var art = new GameObject("Icon", typeof(RawImage)).GetComponent<RawImage>();
+            art.transform.SetParent(rim.transform, false);
+            Place(art.rectTransform, -side * 0.08f, -(side - h) / 2, side, side);
+            art.texture = Resources.Load<Texture2D>("Icons/Ui_" + icon);
+            art.color = enabled ? Color.white : new Color(.8f, .8f, .8f, 1);
+            art.raycastTarget = false;
+            Rim(art, 3, 3);
             return b;
         }
 
@@ -277,7 +321,7 @@ namespace BuzzKill
 
         void Back(RectTransform p)
         {
-            Btn(p, "Back", 40, 36, 180, 60, () => OpenPage(""), Accent, true, 26, new Vector2(1, 1));
+            Btn(p, "Back", 40, 31, 190, 60, () => OpenPage(""), Accent, true, 26, new Vector2(1, 1));
         }
 
         void MainMenu()
@@ -297,11 +341,11 @@ namespace BuzzKill
             Rim(ribbon, 3, 5);
             Label(ribbon.transform, "THE ULTIMATE MOSQUITO HUNTER", 0, 0, 506, 42, 25, Color.white, TextAnchor.MiddleCenter, null, true);
             Label(screen, "Tepuk Nyamuk Simulator", 94, 274, 600, 36, 23, Dim);
-            float y = 330;
+            float y = 336;
             void Item(string text, Action a, bool on = true, Color? c = null)
             {
-                Btn(screen, text, 92, y, 460, 68, a, c, on, 30);
-                y += 86;
+                Btn(screen, text, 100, y, 460, 68, a, c, on, 30);
+                y += 90;
             }
             Item("New Game", () => { if (d.started) OpenPage("confirm"); else Game.I.NewGame(); }, true, Accent);
             Item("Continue", Game.I.Continue, d.started);
@@ -353,10 +397,10 @@ namespace BuzzKill
         void Shop(bool fromMenu)
         {
             var d = SaveSystem.Data;
-            var p = Panel(1500, 900, fromMenu ? "Equipment" : "Shop");
+            var p = Panel(1500, 868, fromMenu ? "Equipment" : "Shop");
             if (fromMenu) Back(p);
-            else Btn(p, "Close  [Esc]", 40, 36, 220, 60, Game.I.Play, Card, true, 26, new Vector2(1, 1));
-            Label(p, $"{d.gold} G", 300, 46, 300, 50, 36, Accent, TextAnchor.UpperRight, new Vector2(1, 1), true);
+            else Btn(p, "Close  [Esc]", 40, 31, 260, 60, Game.I.Play, Card, true, 26, new Vector2(1, 1));
+            Label(p, $"{d.gold} G", 340, 36, 300, 50, 36, Accent, TextAnchor.MiddleRight, new Vector2(1, 1), true);
 
             float y = 130;
             foreach (var w in Balance.I.weapons)
@@ -369,19 +413,19 @@ namespace BuzzKill
                 Label(row, $"Damage {def.damage}   Reach {def.range:0.0} m", 108, 58, 300, 30, 20, Leaf);
                 string extra = def.capacity > 0 && owned ? $"  Charge {Progress.Charge(def.type)}/{def.capacity}." : "";
                 Label(row, def.description + extra, 420, 22, 520, 70, 22, Muted);
-                Btn(row, owned ? "Owned" : $"Buy  {def.price} G", 960, 20, 210, 60, () => { Progress.BuyWeapon(def.type); Refresh(); }, owned ? Card : Accent, !owned, 24);
+                Btn(row, owned ? "Owned" : $"Buy  {def.price} G", 945, 20, 205, 60, () => { Progress.BuyWeapon(def.type); Refresh(); }, owned ? Card : Accent, !owned, 24);
                 if (def.capacity > 0)
-                    Btn(row, $"Refill  {def.refillCost} G", 1190, 20, 210, 60, () => { Progress.Refill(def.type); Refresh(); }, Card, owned && Progress.Charge(def.type) < def.capacity, 24);
+                    Btn(row, $"Refill  {def.refillCost} G", 1185, 20, 215, 60, () => { Progress.Refill(def.type); Refresh(); }, Card, owned && Progress.Charge(def.type) < def.capacity, 24);
                 y += 110;
             }
             var med = Box(p, 40, y + 10, 700, 130, Tile).transform;
             Label(med, $"Medicine  (have {d.medicine})", 24, 20, 440, 40, 28, Ink, TextAnchor.UpperLeft, null, true);
             Label(med, "Lowers disease. Use with Q.", 24, 70, 440, 40, 22, Muted);
-            Btn(med, $"Buy  {Balance.I.medicinePrice} G", 470, 34, 210, 60, () => { Progress.BuyMedicine(); Refresh(); }, Accent, true, 24);
+            Btn(med, $"Buy  {Balance.I.medicinePrice} G", 455, 35, 220, 60, () => { Progress.BuyMedicine(); Refresh(); }, Accent, true, 24);
             var vit = Box(p, 760, y + 10, 700, 130, Tile).transform;
             Label(vit, $"Vitamins  (have {d.vitamins})", 24, 20, 440, 40, 28, Ink, TextAnchor.UpperLeft, null, true);
             Label(vit, "Restores 40 health. Use with V.", 24, 70, 440, 40, 22, Muted);
-            Btn(vit, $"Buy  {Balance.I.vitaminPrice} G", 470, 34, 210, 60, () => { Progress.BuyVitamin(); Refresh(); }, Accent, true, 24);
+            Btn(vit, $"Buy  {Balance.I.vitaminPrice} G", 455, 35, 220, 60, () => { Progress.BuyVitamin(); Refresh(); }, Accent, true, 24);
         }
 
         void AchievementList()
@@ -403,8 +447,8 @@ namespace BuzzKill
         void SettingsPage()
         {
             var s = SaveSystem.Data.settings;
-            var p = Panel(1040, 920, "Settings");
-            Btn(p, "Back", 40, 36, 180, 60, () => { SaveSystem.Save(); OpenPage(""); }, Card, true, 26, new Vector2(1, 1));
+            var p = Panel(1040, 912, "Settings");
+            Btn(p, "Back", 40, 31, 190, 60, () => { SaveSystem.Save(); OpenPage(""); }, Card, true, 26, new Vector2(1, 1));
             float y = 130;
             void Row(string n, float min, float max, float v, Action<float> set)
             {
@@ -418,33 +462,34 @@ namespace BuzzKill
             Row("Movement speed", 0.6f, 1.5f, s.speed, v => s.speed = v);
             Row("Disease visual effects", 0, 1, s.effects, v => s.effects = v);
 
+            y += 12;
             void Toggle(string n, string value, Action click)
             {
                 Label(p, n, 40, y + 12, 360, 40, 26, Ink);
                 Btn(p, value, 420, y, 420, 58, () => { click(); Game.I.ApplySettings(); Refresh(); }, Card, true, 24);
-                y += 70;
+                y += 72;
             }
             Toggle("Graphics quality", new[] { "Low (no shadows)", "Medium", "High (anti-aliasing)" }[s.quality], () => s.quality = (s.quality + 1) % 3);
             Toggle("Comfort vignette", s.vignette ? "On" : "Off", () => s.vignette = !s.vignette);
             Toggle("Head bob", s.headBob ? "On" : "Off", () => s.headBob = !s.headBob);
             Toggle("Fullscreen", s.fullscreen ? "On" : "Off", () => s.fullscreen = !s.fullscreen);
-            if (state == GameState.Menu) Btn(p, "Reset progress", 420, y + 10, 420, 58, () => OpenPage("reset"), Danger, true, 24);
+            if (state == GameState.Menu) Btn(p, "Reset progress", 420, y + 6, 420, 58, () => OpenPage("reset"), Danger, true, 24);
         }
 
         void Intro()
         {
             var def = Balance.I.stages[Game.I.stage];
-            var p = Panel(1200, 900, $"Stage {Game.I.stage + 1}: {def.name}");
-            Label(p, "Difficulty: " + def.difficulty, 40, 118, 600, 34, 26, Leaf);
+            var p = Panel(1200, 884, $"Stage {Game.I.stage + 1}: {def.name}");
+            Label(p, "Difficulty: " + def.difficulty, 40, 126, 600, 34, 26, Leaf);
             Label(p, def.intro, 40, 166, 1120, 80, 28, Ink);
-            Label(p, "MISSIONS", 40, 270, 400, 34, 24, Rust, TextAnchor.UpperLeft, null, true);
-            float y = 312;
+            Label(p, "MISSIONS", 40, 258, 400, 34, 24, Rust, TextAnchor.UpperLeft, null, true);
+            float y = 298;
             foreach (var m in def.missions)
             {
                 Label(p, $"•  {m.title}: {m.description}", 40, y, 1120, 34, 25, Muted);
                 y += 40;
             }
-            Label(p, "CONTROLS", 40, 484, 400, 34, 24, Rust, TextAnchor.UpperLeft, null, true);
+            Label(p, "CONTROLS", 40, 440, 400, 34, 24, Rust, TextAnchor.UpperLeft, null, true);
             string[,] keys =
             {
                 { "WASD", "Move" }, { "Shift", "Sprint" }, { "Space", "Jump" },
@@ -453,19 +498,19 @@ namespace BuzzKill
                 { "E", "Use" }, { "Q", "Medicine" }, { "V", "Vitamin" },
                 { "Tab", "Smartwatch" }, { "Esc", "Pause" },
             };
-            for (int i = 0; i < keys.GetLength(0); i++) Key(p, keys[i, 0], keys[i, 1], 40 + (i % 3) * 380, 530 + (i / 3) * 52, 100);
-            Btn(p, "Start hunting", 40, 806, 420, 72, Game.I.Play, Accent);
-            Btn(p, "Main menu", 490, 806, 280, 72, Game.I.ReturnToMenu);
+            for (int i = 0; i < keys.GetLength(0); i++) Key(p, keys[i, 0], keys[i, 1], 40 + (i % 3) * 380, 482 + (i / 3) * 54, 100);
+            Btn(p, "Start hunting", 40, 778, 420, 72, Game.I.Play, Accent);
+            Btn(p, "Main menu", 500, 778, 300, 72, Game.I.ReturnToMenu);
         }
 
         void PauseMenu()
         {
-            var p = Panel(620, 620, "Paused");
-            Btn(p, "Resume", 40, 130, 540, 72, Game.I.Play, Accent);
-            Btn(p, "Smartwatch", 40, 216, 540, 72, Game.I.OpenWatch);
-            Btn(p, "Settings", 40, 302, 540, 72, () => OpenPage("settings"));
-            Btn(p, "Restart stage", 40, 388, 540, 72, Game.I.Restart);
-            Btn(p, "Save and quit to menu", 40, 474, 540, 72, Game.I.ReturnToMenu);
+            var p = Panel(620, 608, "Paused");
+            Btn(p, "Resume", 52, 136, 516, 72, Game.I.Play, Accent);
+            Btn(p, "Smartwatch", 52, 226, 516, 72, Game.I.OpenWatch);
+            Btn(p, "Settings", 52, 316, 516, 72, () => OpenPage("settings"));
+            Btn(p, "Restart stage", 52, 406, 516, 72, Game.I.Restart);
+            Btn(p, "Save and quit to menu", 52, 496, 516, 72, Game.I.ReturnToMenu);
         }
 
         void Watch()
@@ -477,7 +522,7 @@ namespace BuzzKill
             for (int i = 0; i < tabs.Length; i++)
             {
                 string tab = tabs[i];
-                Btn(p, tab, 20 + i * 214, 20, 204, 56, () => WatchTab(tab), tab == watchTab ? Teal : Card, true, 22);
+                Btn(p, tab, 34 + i * 214, 20, 188, 56, () => WatchTab(tab), tab == watchTab ? Teal : Card, true, 22);
             }
             Btn(p, "Close  [Tab]", 20, 20, 200, 52, Game.I.Play, Card, true, 22, new Vector2(1, 0));
 
@@ -574,7 +619,7 @@ namespace BuzzKill
 
         void GameOver()
         {
-            var p = Panel(800, 460, "Game Over");
+            var p = Panel(800, 420, "Game Over");
             Label(p, "The swarm got you. Your gold, level and equipment are kept.", 40, 140, 720, 90, 30, Muted);
             Btn(p, "Restart stage", 40, 280, 340, 76, Game.I.Restart, Accent);
             Btn(p, "Main menu", 420, 280, 340, 76, Game.I.ReturnToMenu);

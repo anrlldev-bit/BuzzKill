@@ -6,7 +6,7 @@ Game first-person bergaya blocky, dikontrol mouse dan keyboard. Unity 2022.3.62f
 
 | Tahap | Isi | Screenshot |
 |---|---|---|
-| 1. Pemodelan | 50 model dibuat di Blender: serangga, tangan, senjata, perabot | `screenshots/01-blender/` |
+| 1. Pemodelan | 52 model dibuat di Blender: serangga, tangan, senjata, perabot | `screenshots/01-blender/` |
 | 2. Workspace Blender | File `Blender/buzzkill_assets.blend` dibuka di Blender | `screenshots/03-blender-ui/` |
 | 3. Import ke Unity | Export FBX ke `Assets/BuzzKill/Resources/Models/` | |
 | 4. Gameplay | Combat, AI serangga, ekonomi, skill, penyakit, misi, achievement, save | `screenshots/02-game/` (nama file: stage1-*, anomaly-*, weapon-*, larvae-*) |
@@ -22,7 +22,7 @@ Shop dan lapak jentik ada di halaman depan. Keluar lewat pintu depan (ruang tamu
 
 ## Nyamuk anomali
 
-Model jadi 50 termasuk 4 anomali. Muncul acak mulai stage 2, maksimal satu sekaligus.
+Model termasuk 4 anomali. Muncul acak mulai stage 2, maksimal satu sekaligus.
 
 | Nama | Keistimewaan |
 |---|---|
@@ -46,6 +46,12 @@ Dua bug yang ditemukan dan diperbaiki:
 2. Sayap berada di bawah badan. Export FBX dengan `bake_space_transform` menggeser part anak; opsi itu sekarang hanya dipakai untuk model tanpa part anak.
 
 Tes otomatis mengecek bahwa semua jenis serangga punya sayap di atas badan yang bergerak.
+
+## Tangan dan tombol menu
+
+- Tangan dibuat ulang sebagai satu bentuk mulus. Ada tangan terbuka, genggaman gagang (swatter, raket, jaring), dan genggaman botol semprot.
+- Arah kiri dan kanan diperbaiki: export FBX mencerminkan sumbu X, jadi ibu jari sebelumnya menghadap ke luar.
+- Tombol menu berbentuk lonjong dengan ikon 3D (`Resources/Icons/Ui_*.png`).
 
 ## Cara membagikan
 
