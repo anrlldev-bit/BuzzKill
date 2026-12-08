@@ -16,6 +16,8 @@ namespace BuzzKill
         IEnumerator Start()
         {
             var args = Environment.GetCommandLineArgs();
+            // Uncapped windowless frames are so short that movement checks break; run like a real display.
+            if (Application.isBatchMode) Application.targetFrameRate = 60;
             int i = Array.IndexOf(args, "-bktest");
             folder = args[i + 1];
             if (Array.IndexOf(args, "-bksave") < 0)
@@ -370,6 +372,7 @@ namespace BuzzKill
 
         IEnumerator Shot(string name)
         {
+            if (Application.isBatchMode) { yield return null; yield break; } // no window, so nothing to capture
             yield return new WaitForEndOfFrame();
             yield return null;
             yield return new WaitForEndOfFrame();

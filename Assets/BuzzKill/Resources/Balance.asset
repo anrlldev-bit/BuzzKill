@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 076ad136383a5db41afc420b58a5d5b2, type: 3}
   m_Name: Balance
-  m_EditorClassIdentifier: Assembly-CSharp:BuzzKill:Balance
+  m_EditorClassIdentifier: 
   startGold: 0
   startLevel: 1
   xpBase: 60
