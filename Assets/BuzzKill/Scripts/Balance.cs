@@ -4,14 +4,12 @@ using UnityEngine;
 
 namespace BuzzKill
 {
-    // Unity only links a ScriptableObject asset to its script when the file has the same name as the class.
-    // All tunable numbers. The editor setup writes Resources/Balance.asset so they can be edited in the Inspector.
     public class Balance : ScriptableObject
     {
         public int startGold = 0, startLevel = 1;
         public float xpBase = 60, xpGrowth = 1.35f;
         public float playerHealth = 100, walkSpeed = 3.2f, sprintMultiplier = 1.6f;
-        public float critSwingSpeed = 900f; // mouse pixels per second
+        public float critSwingSpeed = 900f;
         public float critBaseChance = 0.05f, comboWindow = 4f;
         public int larvaeCapacity = 20, larvaePrice = 8;
         public int medicinePrice = 40, vitaminPrice = 30;
@@ -40,7 +38,6 @@ namespace BuzzKill
         {
             enemies = new List<EnemyDef>
             {
-                //          type           name                health speed damage cooldown size evade disease gold xp
                 new EnemyDef(Bug.Common,   "Common Mosquito",   10, 0.9f,  3, 2.4f, 0.16f, 0.10f,  0,   5,   8),
                 new EnemyDef(Bug.Fly,      "House Fly",         18, 1.7f,  2, 2.6f, 0.16f, 0.35f,  0,   8,  12),
                 new EnemyDef(Bug.Malaria,  "Malaria Mosquito",  30, 1.5f,  6, 1.6f, 0.19f, 0.25f, 14,  15,  22),
@@ -55,7 +52,6 @@ namespace BuzzKill
             };
             weapons = new List<WeaponDef>
             {
-                //            type            name               description                                                     price dmg range radius cd capacity refill
                 new WeaponDef(Weapon.Hands,   "Bare Hands",      "Free. Left or right click to slap, both buttons to clap.",          0, 12, 1.5f, 0.22f, 0.4f,    0,  0),
                 new WeaponDef(Weapon.Swatter, "Plastic Swatter", "Wider head, longer reach, moderate damage.",                      120, 22, 2.1f, 0.34f, 0.5f,    0,  0),
                 new WeaponDef(Weapon.Racket,  "Electric Racket", "Huge zapping mesh. Every swing uses one battery charge.",         380, 45, 2.2f, 0.46f, 0.6f,   40, 25),

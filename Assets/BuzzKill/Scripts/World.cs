@@ -4,7 +4,6 @@ using UnityEngine.Rendering;
 
 namespace BuzzKill
 {
-    // Loads the Blender FBX models from Resources/Models.
     public static class Models
     {
         public static GameObject Spawn(string name, Transform parent, Vector3 at, float yaw, bool solid, float scale = 1f)
@@ -15,7 +14,6 @@ namespace BuzzKill
                 Debug.LogError("Missing model: " + name);
                 return new GameObject(name);
             }
-            // A holder keeps the importer's own rotation and scale intact.
             var holder = new GameObject(name);
             holder.transform.SetParent(parent, false);
             holder.transform.localPosition = at;
@@ -68,7 +66,7 @@ namespace BuzzKill
 
     public class Door : Interactable
     {
-        public int stageNeeded;     // zero-based stage that must be unlocked to pass
+        public int stageNeeded;
         public Vector3 hinge;
         bool open;
         float angle;
@@ -85,7 +83,6 @@ namespace BuzzKill
 
         void Update()
         {
-            // The panel swings around its edge.
             float next = Mathf.MoveTowards(angle, open ? 100 : 0, 220 * Time.deltaTime);
             if (Mathf.Approximately(next, angle)) return;
             transform.RotateAround(hinge, Vector3.up, next - angle);
@@ -127,7 +124,6 @@ namespace BuzzKill
         }
     }
 
-    // A finite pool of larvae. Scooped larvae are removed; only outdoor sources slowly refill.
     public class WaterSource : MonoBehaviour
     {
         public static readonly List<WaterSource> All = new List<WaterSource>();
@@ -199,7 +195,6 @@ namespace BuzzKill
         }
     }
 
-    // Collection animation: the larva jumps towards the player and shrinks away.
     public class ScoopedLarva : MonoBehaviour
     {
         float t;

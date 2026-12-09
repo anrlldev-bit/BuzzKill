@@ -6,7 +6,6 @@ namespace BuzzKill
 {
     public enum Skill { SwingSpeed, CritChance, Damage, ClapRadius, MaxHealth, BiteResist, DiseaseResist, Recovery, Hearing, Detection, LarvaeSense, GoldBonus, XpBonus, LarvaeSale }
 
-    // Single owner of gold, XP, levels, skills and purchases.
     public static class Progress
     {
         public const int SkillCount = 14, SkillMax = 5;
@@ -130,7 +129,6 @@ namespace BuzzKill
         }
     }
 
-    // Fictional game mechanic, not a medical simulation.
     public static class Health
     {
         public static float LastHurt = -99;
@@ -138,7 +136,6 @@ namespace BuzzKill
         static float cough, dot;
         static SaveData D => SaveSystem.Data;
 
-        // 0 healthy, 1 mild, 2 moderate, 3 critical
         public static int Level => D.disease >= 70 ? 3 : D.disease >= 35 ? 2 : D.disease > 0.5f ? 1 : 0;
         public static string LevelName => new[] { "HEALTHY", "MILD", "MODERATE", "CRITICAL" }[Level];
         public static float SpeedFactor => new[] { 1f, 1f, .8f, .65f }[Level];

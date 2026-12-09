@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace BuzzKill
 {
-    // Every clip is synthesised here, so the project ships no third-party audio.
     public static class Sound
     {
         const int Rate = 22050;
@@ -39,7 +38,6 @@ namespace BuzzKill
             Make("over", 1.4f, (t, d) => Sine(300 - 80 * t, t) * Fade(t, d, 1) * .5f);
             Make("splash", .3f, (t, d) => Noise() * Fade(t, d, 3) * .35f + Sine(500 + 300 * t, t) * Fade(t, d, 4) * .2f);
 
-            // Looping buzzes use whole periods per second so they loop without clicks.
             Make("buzz_mosquito", 1f, (t, d) => (Saw(590, t) * .35f + Saw(603, t) * .2f) * (.8f + .2f * Sine(7, t)));
             Make("buzz_fly", 1f, (t, d) => (Saw(190, t) * .4f + Saw(196, t) * .25f) * (.7f + .3f * Sine(23, t)));
             Make("buzz_boss", 1f, (t, d) => (Saw(85, t) * .5f + Saw(171, t) * .3f) * (.75f + .25f * Sine(11, t)));

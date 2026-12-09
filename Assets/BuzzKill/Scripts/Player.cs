@@ -4,13 +4,12 @@ using UnityEngine.Rendering.Universal;
 
 namespace BuzzKill
 {
-    // First-person mouse and keyboard controller plus all combat.
     public class Player : MonoBehaviour
     {
         public Camera cam;
         public Weapon weapon = Weapon.Hands;
         public string prompt = "";
-        public float swingSpeed;          // smoothed mouse speed in pixels per second
+        public float swingSpeed;
         public float lastHitTime = -9;
 
         CharacterController body;
@@ -119,10 +118,8 @@ namespace BuzzKill
             fist.SetActive(w != Weapon.Hands && w != Weapon.Spray);
             if (w != Weapon.Hands)
             {
-                // The item sits in the middle of the closed fingers (see arm() in make_assets.py).
                 float ring = w == Weapon.Spray ? 0.047f : 0.031f;
                 held = Models.Spawn(w.ToString(), rightArm, new Vector3(-ring * 0.72f, 0, 0.05f), 0, false, w == Weapon.Spray ? 0.72f : 1f).transform;
-                // Handles leave the fist on the thumb side, leaning forward.
                 if (w != Weapon.Spray) held.localRotation = Quaternion.Euler(-48, -10, 0) * held.localRotation;
             }
             return true;
@@ -150,10 +147,9 @@ namespace BuzzKill
             pitch = Mathf.Clamp(pitch - my * 2.2f * s.sensitivity, -85, 85);
 
             float dt = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
-            float pixels = new Vector2(mx, my).magnitude * 20f; // axis units are roughly 0.05 per pixel
+            float pixels = new Vector2(mx, my).magnitude * 20f;
             swingSpeed = Mathf.Lerp(swingSpeed, pixels / dt, 1 - Mathf.Exp(-18 * dt));
 
-            // Disease sway, scaled by the comfort setting.
             float sway = new[] { 0f, 0.4f, 1.3f, 2.6f }[Health.Level] * s.effects;
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             cam.transform.localRotation = Quaternion.Euler(pitch + Mathf.Sin(Time.time * 1.3f) * sway, Mathf.Sin(Time.time * 0.7f) * sway, Mathf.Sin(Time.time * 0.9f) * sway * 1.5f);
@@ -167,7 +163,7 @@ namespace BuzzKill
             float speed = Balance.I.walkSpeed * s.speed * Health.SpeedFactor * (Input.GetKey(KeyCode.LeftShift) ? Balance.I.sprintMultiplier : 1);
             if (body.isGrounded)
             {
-                if (fall <= 0) fall = -1f; // keep an upward impulse set this frame
+                if (fall <= 0) fall = -1f;
                 if (Input.GetKeyDown(KeyCode.Space)) Jump();
             }
             else if ((body.collisionFlags & CollisionFlags.Above) != 0 && fall > 0) fall = 0;
@@ -181,7 +177,6 @@ namespace BuzzKill
 
         public void Jump() => fall = Balance.I.jumpSpeed;
 
-        // Used by the automated test, which has no keyboard.
         public void Step() => Move();
 
         void Keys()
@@ -209,7 +204,6 @@ namespace BuzzKill
                 return;
             }
 
-            // Bare hands: wait a moment so that pressing both buttons becomes a clap instead of two slaps.
             if (left && right) { pendingTime = -1; Clap(); return; }
             if (left || right)
             {
@@ -241,7 +235,6 @@ namespace BuzzKill
             Sound.Play("whoosh");
             if (weapon == Weapon.Racket) SaveSystem.Data.racketCharge--;
 
-            // A fast mouse flick during the click is a critical hit.
             bool crit = swingSpeed >= Balance.I.critSwingSpeed || Random.value < Balance.I.critBaseChance + Progress.Rank(Skill.CritChance) * .05f;
             float strength = Mathf.Clamp(swingSpeed / Balance.I.critSwingSpeed, 0, 1) * 0.3f;
             float damage = def.damage * Progress.Bonus(Skill.Damage, .12f) * (1 + strength) * (crit ? 2 : 1);
@@ -255,7 +248,7 @@ namespace BuzzKill
                 e.Hurt(damage, crit, false, weapon);
                 hit = true;
                 if (weapon == Weapon.Racket) Fx.Burst(e.transform.position, new Color(.4f, .9f, 1f), 14, 0.025f);
-                if (weapon == Weapon.Hands) break; // one palm, one insect
+                if (weapon == Weapon.Hands) break;
             }
             foreach (var n in Nest.All.ToArray())
             {
@@ -293,7 +286,6 @@ namespace BuzzKill
             bool hit = false;
             foreach (var e in Enemy.All.ToArray())
             {
-                // The clap zone is a short capsule in front of the face.
                 var p = e.transform.position;
                 float along = Mathf.Clamp(Vector3.Dot(p - zone, cam.transform.forward), -0.25f, 0.55f);
                 if (Vector3.Distance(p, zone + cam.transform.forward * along) > radius + e.Def.size * 0.5f) continue;
@@ -380,10 +372,9 @@ namespace BuzzKill
             Pose(leftArm, RestL, leftTimer, -1, clap);
             Pose(rightArm, RestR, rightTimer, 1, clap);
 
-            if (Game.State == GameState.Watch) // raise the wrist to look at the watch
+            if (Game.State == GameState.Watch)
             {
                 leftArm.localPosition = new Vector3(-0.16f, -0.12f, 0.34f);
-                // forearm across the view, back of the wrist (model -X) towards the eyes
                 leftArm.localRotation = Quaternion.LookRotation(new Vector3(1, 0.2f, 0.1f), Vector3.back) * Quaternion.Euler(0, 0, -90);
             }
         }
@@ -396,7 +387,6 @@ namespace BuzzKill
             var pos = rest + idle + new Vector3(-side * 0.2f * s, 0.14f * s, 0.24f * s);
             pos = Vector3.Lerp(pos, new Vector3(side * 0.04f, -0.14f, 0.55f), clap);
             arm.localPosition = pos;
-            // Resting hands show their backs; a hand holding something stays thumb up; a clap turns the palms inwards.
             float roll = side > 0 && weapon != Weapon.Hands ? 12 : 55;
             arm.localRotation = Quaternion.Euler(-18 * s, -side * (28 * s + 6) - side * 20 * clap, side * roll * (1 - clap));
         }

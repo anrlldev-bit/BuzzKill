@@ -5,7 +5,6 @@ namespace BuzzKill
 {
     public enum EnemyState { Idle, Investigate, Chase, Attack, Evade, Land, TakeDamage, Dead }
 
-    // Steering-based flight driven by a state machine.
     public class Enemy : MonoBehaviour
     {
         public static readonly List<Enemy> All = new List<Enemy>();
@@ -22,7 +21,7 @@ namespace BuzzKill
         AudioSource buzz;
         Renderer[] renderers;
         float life, ghostClock;
-        public bool split;                // a Glitch copy cannot split again
+        public bool split;
         public bool Hidden { get; private set; }
 
         static Transform Target => Game.I.player.cam.transform;
@@ -73,7 +72,6 @@ namespace BuzzKill
 
             if (state == EnemyState.Dead) { Fall(dt); return; }
 
-            // Only the four closest insects are loud, so a swarm does not turn into a wall of noise.
             int closer = 0;
             float mine = (transform.position - Target.position).sqrMagnitude;
             foreach (var o in All)
@@ -110,7 +108,6 @@ namespace BuzzKill
                     break;
 
                 case EnemyState.Chase:
-                    // Hover in front of the face so the player can see what is attacking.
                     goal = Target.position + Target.forward * (Def.attackRange * 0.8f) + Vector3.down * 0.08f;
                     if (distance < Def.attackRange + 0.25f && attackCooldown <= 0) Enter(EnemyState.Attack, 1.2f);
                     else if (timer <= 0 && !swarming && !Def.Boss) Wander();
@@ -190,7 +187,6 @@ namespace BuzzKill
             var toGoal = goal - transform.position;
             var desired = Vector3.ClampMagnitude(toGoal * 2.5f, 1) * speed;
 
-            // Insects wobble; flies change direction much harder than mosquitoes.
             float jitter = Def.type == Bug.Fly ? 1.4f : Def.Boss ? 0.25f : 0.6f;
             if (state == EnemyState.Attack) jitter *= 0.3f;
             float t = Time.time * (Def.type == Bug.Fly ? 2.6f : 1.6f) + GetInstanceID() % 97;
@@ -205,7 +201,7 @@ namespace BuzzKill
 
             var face = state == EnemyState.Chase || state == EnemyState.Attack ? Target.position - transform.position : velocity;
             face.y *= 0.3f;
-            if (face.sqrMagnitude > 0.01f) // models face +Z after import
+            if (face.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(face), 1 - Mathf.Exp(-8 * dt));
         }
 
@@ -227,17 +223,17 @@ namespace BuzzKill
             special = enraged ? 5f : 8f;
             switch (Def.type)
             {
-                case Bug.Giant: // dive charge
+                case Bug.Giant:
                     charge = 1.3f;
                     attackCooldown = 0;
                     Enter(EnemyState.Attack, 1.8f);
                     Game.Notify("Giant Mosquito is charging!", new Color(1f, .5f, .3f));
                     break;
-                case Bug.Queen: // lays a brood
+                case Bug.Queen:
                     for (int i = 0; i < (enraged ? 4 : 2); i++) Spawn(Bug.Common, transform.position + Random.insideUnitSphere * 0.5f, true);
                     Game.Notify("The Queen released her brood!", new Color(.8f, .5f, 1f));
                     break;
-                case Bug.Commander: // orders everyone to attack
+                case Bug.Commander:
                     Spawn(Bug.Fly, transform.position + Random.insideUnitSphere * 0.6f, true);
                     foreach (var o in All)
                         if (o != this && o.state != EnemyState.Dead) { o.attackCooldown = 0; o.swarming = true; o.Enter(EnemyState.Chase, 8); }
@@ -246,7 +242,6 @@ namespace BuzzKill
             }
         }
 
-        // Special traits. Returns true when the insect has left the level.
         bool Anomaly(float dt)
         {
             life += dt;
@@ -276,7 +271,7 @@ namespace BuzzKill
             }
             else if (Def.type == Bug.Glitch && Random.value < dt * 2.5f)
             {
-                velocity += Random.onUnitSphere * Def.speed * 1.6f; // sudden jerk, still flown through
+                velocity += Random.onUnitSphere * Def.speed * 1.6f;
             }
             return false;
         }
@@ -319,7 +314,6 @@ namespace BuzzKill
             }
         }
 
-        // A missed swing nearby can make an insect jink away.
         public void Dodge(Vector3 swingAt)
         {
             if (state == EnemyState.Dead || Def.Boss || Vector3.Distance(transform.position, swingAt) > 0.9f) return;
@@ -334,7 +328,7 @@ namespace BuzzKill
         {
             if (state == EnemyState.Dead) return;
             health -= damage;
-            if (Def.type == Bug.Ghost) { ghostClock = 0; SetHidden(false); } // a hit reveals it
+            if (Def.type == Bug.Ghost) { ghostClock = 0; SetHidden(false); }
             var at = transform.position;
             string label = (clap ? "CLAP " : crit ? "CRIT " : "") + Mathf.RoundToInt(damage);
             if (source != Weapon.Spray || health <= 0)
@@ -414,7 +408,6 @@ namespace BuzzKill
 
         Bug Pick()
         {
-            // A dangerous-kill mission must never starve for targets.
             if (Missions.Find(Goal.DangerousKill) != null && !Enemy.All.Exists(e => e.Alive && e.Def.Dangerous))
                 return Random.value < 0.5f ? Bug.Malaria : Bug.Dengue;
             int total = 0;
@@ -458,7 +451,6 @@ namespace BuzzKill
                 Enemy.Spawn(Pick(), SpawnPoint());
             }
 
-            // Now and then an anomaly shows up, from the second stage on. Never two at once.
             if (stage >= 1 && (anomalyNext -= dt) <= 0)
             {
                 anomalyNext = 15f;
@@ -483,7 +475,6 @@ namespace BuzzKill
 
             var survive = Missions.Find(Goal.Survive);
             if (survive == null) return;
-            // Stage 6 order: nests, boss, swarm. Backyard: nests, swarm. Final: swarm, bosses.
             bool ready = nestsDone && (stage != 5 || Missions.Find(Goal.Boss) == null);
             if (survivalLeft < 0 && ready)
             {

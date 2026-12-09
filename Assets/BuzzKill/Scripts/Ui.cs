@@ -7,12 +7,10 @@ using UnityEngine.UI;
 
 namespace BuzzKill
 {
-    // All screens, laid out on a 1920x1080 reference canvas with the origin at the top left.
     public class Ui : MonoBehaviour
     {
         static readonly Color Ink = Hex(0x2B1A12), Card = Hex(0x4A3023), Accent = Hex(0xFFC531), Teal = Hex(0x6FE0A8),
             Dim = Hex(0xD9C3A5), Danger = Hex(0xE5483B);
-        // Light "paper" screens use dark text.
         static readonly Color Paper = Hex(0xFFF3D9), Tile = Hex(0xF6DFB0), Muted = Hex(0x7A5A43), Leaf = Hex(0x1F7A52),
             Rust = Hex(0xC2491D), Plain = Hex(0xFFE7B8);
 
@@ -27,7 +25,6 @@ namespace BuzzKill
         string page = "";
         string watchTab = "HOME";
 
-        // HUD widgets
         Text promptText, noteText, weaponText, bossText, timerText, statusText;
         Image vignette, haze, flash, bossFill;
         GameObject crosshair, bossBar;
@@ -53,7 +50,6 @@ namespace BuzzKill
             screen = Full("Screen", canvas.transform);
         }
 
-        // ------------------------------------------------------------ building blocks
         static Sprite Rounded(int size = 48, int r = 14)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -77,7 +73,6 @@ namespace BuzzKill
             return r;
         }
 
-        // x, y are measured from the anchor corner; anchor (0,1) is the top left.
         static RectTransform Place(RectTransform r, float x, float y, float w, float h, Vector2? anchor = null)
         {
             var a = anchor ?? new Vector2(0, 1);
@@ -119,7 +114,7 @@ namespace BuzzKill
         {
             var img = Box(parent, x, y, w, h, c, anchor);
             img.sprite = pill;
-            img.pixelsPerUnitMultiplier = 128f / h; // corner radius = half the height
+            img.pixelsPerUnitMultiplier = 128f / h;
             return img;
         }
 
@@ -143,7 +138,6 @@ namespace BuzzKill
             return null;
         }
 
-        // Glossy game-style pill with a big icon hanging over its left end.
         Button Btn(Transform parent, string text, float x, float y, float w, float h, Action click, Color? colour = null, bool enabled = true, int size = 28, Vector2? anchor = null)
         {
             var asked = colour ?? Plain;
@@ -257,7 +251,6 @@ namespace BuzzKill
             }
         }
 
-        // ------------------------------------------------------------ screens
         public void Show(GameState s)
         {
             state = s;
@@ -648,7 +641,6 @@ namespace BuzzKill
             Btn(p, "Main menu", 40, 500, 420, 76, Game.I.ReturnToMenu, Accent);
         }
 
-        // ------------------------------------------------------------ HUD
         Text levelText, hpText, xpText, goldText, missionText, comboText;
         RectTransform hpFill, xpFill, sickFill;
         GameObject promptBox;
@@ -696,11 +688,9 @@ namespace BuzzKill
             flash.sprite = vignette.sprite;
             flash.raycastTarget = false;
 
-            // Crosshair.
             crosshair = Box(hud, 0, 0, 10, 10, Color.white, new Vector2(.5f, .5f)).gameObject;
             Rim(crosshair.GetComponent<Image>(), 2, 0);
 
-            // Player card, top left.
             var card = Plate(28, 28, 470, 150, new Vector2(0, 1)).transform;
             var badge = Box(card, 16, 16, 92, 92, Accent);
             Rim(badge, 3, 0);
@@ -713,7 +703,6 @@ namespace BuzzKill
             sickFill = Meter(card, 126, 120, 326, 10, new Color(.78f, .36f, .95f));
             goldText = Outlined(Label(card, "", 16, 112, 108, 30, 24, Accent, TextAnchor.MiddleCenter, null, true));
 
-            // Mission tracker, top right.
             var missions = Plate(28, 28, 470, 210, new Vector2(1, 1)).transform;
             Box(missions, 16, 14, 8, 30, Accent);
             Label(missions, "MISSIONS", 34, 14, 300, 32, 26, Color.white, TextAnchor.UpperLeft, null, true);
@@ -721,7 +710,6 @@ namespace BuzzKill
             missionText.supportRichText = true;
             missionText.lineSpacing = 1.15f;
 
-            // Hotbar, bottom centre.
             for (int i = 0; i < 5; i++)
             {
                 var slot = Box(hud, 0, 0, 108, 108, Glass, new Vector2(.5f, 0));
@@ -815,7 +803,6 @@ namespace BuzzKill
             }
             noteText.rectTransform.anchoredPosition = new Vector2(0, boss != null ? -170 : -110);
 
-            // Disease and damage feedback, scaled by the comfort setting.
             float sick = new[] { 0f, .05f, .14f, .24f }[Health.Level] * s.effects;
             float pulse = 0.75f + Mathf.Sin(Time.time * 2.4f) * 0.25f;
             haze.color = new Color(.55f, .65f, .25f, sick * pulse * 0.7f);
@@ -828,7 +815,6 @@ namespace BuzzKill
             Markers(player);
         }
 
-        // Enemy and larvae detection skills show markers through walls.
         void Markers(Player player)
         {
             var targets = new List<(Vector3 pos, Color c)>();

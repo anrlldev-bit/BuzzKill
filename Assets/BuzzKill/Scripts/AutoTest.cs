@@ -5,8 +5,6 @@ using UnityEngine;
 
 namespace BuzzKill
 {
-    // Run the build with: -bktest <shotFolder> -bksave <tempFolder>
-    // Drives the real systems, writes HD screenshots and a PASS/FAIL report, then quits.
     public class AutoTest : MonoBehaviour
     {
         string folder;
@@ -16,7 +14,6 @@ namespace BuzzKill
         IEnumerator Start()
         {
             var args = Environment.GetCommandLineArgs();
-            // Uncapped windowless frames are so short that movement checks break; run like a real display.
             if (Application.isBatchMode) Application.targetFrameRate = 60;
             int i = Array.IndexOf(args, "-bktest");
             folder = args[i + 1];
@@ -57,7 +54,6 @@ namespace BuzzKill
             yield return Wait(0.5f);
             yield return Shot("stage1-bedroom");
 
-            // Slap a mosquito placed in front of the camera.
             game.spawner.Clear();
             Missions.Begin(0);
             var e = InFront(Bug.Common, 0.8f);
@@ -84,7 +80,6 @@ namespace BuzzKill
             e.transform.position = Ahead(0.8f) + player.cam.transform.right * 3f;
             Check("a swing does not hit an insect out of reach", !player.Swing(1) && e.Alive);
 
-            // Every insect model has two wings that move.
             game.spawner.Clear();
             var still = new System.Collections.Generic.List<string>();
             foreach (Bug type in System.Enum.GetValues(typeof(Bug)))
@@ -109,7 +104,6 @@ namespace BuzzKill
             }
             Check($"every insect has flapping wings on top ({string.Join(" ", still)})", still.Count == 0);
 
-            // Jump height.
             game.spawner.Clear();
             yield return Wait(0.3f);
             float ground = player.transform.position.y, peak = ground;
@@ -122,7 +116,6 @@ namespace BuzzKill
             }
             Check($"jump rises over 1 metre ({peak - ground:0.00} m)", peak - ground > 1f);
 
-            // Market is outside the house.
             var market = Interactable.All.FindAll(x => x is ShopCounter || x is FishStall);
             Check("shop and fish stall are outside the house", market.Count == 2 && market.TrueForAll(x => x.transform.position.z < -9.5f));
             Check("front doors are open from stage 1", Interactable.All.FindAll(x => x is Door door && door.stageNeeded == 0).Count == 2);
@@ -131,7 +124,6 @@ namespace BuzzKill
             player.LookAt(new Vector3(0, 1.1f, shopAt.z));
             yield return Shot("market-outside");
 
-            // Anomalies.
             player.Teleport(game.world.PlayerStart);
             player.LookAt(player.cam.transform.position + Vector3.forward);
             game.spawner.Clear();
@@ -178,7 +170,6 @@ namespace BuzzKill
             }
             game.spawner.Clear();
 
-            // Economy and equipment.
             SaveSystem.Data.gold = 10;
             Check("purchase refused without funds", !Progress.BuyWeapon(Weapon.Swatter) && SaveSystem.Data.gold == 10);
             Progress.EarnGold(2000);
@@ -213,7 +204,6 @@ namespace BuzzKill
             yield return Wait(0.15f);
             yield return Shot("spray-cone");
 
-            // Health, disease, medicine.
             float hp = SaveSystem.Data.health;
             Health.Bite(10, 50);
             Check("bite damages and infects", SaveSystem.Data.health < hp && Health.Level >= 2);
@@ -223,7 +213,6 @@ namespace BuzzKill
             float sick = SaveSystem.Data.disease;
             Check("medicine lowers disease", Health.TakeMedicine() && SaveSystem.Data.disease < sick);
 
-            // Watch.
             Progress.EarnXp(500);
             Check("XP levels up and grants skill points", SaveSystem.Data.level > 1 && SaveSystem.Data.skillPoints > 0);
             Check("skill upgrade spends a point", Progress.Upgrade(Skill.Damage) && Progress.Rank(Skill.Damage) == 1);
@@ -237,7 +226,6 @@ namespace BuzzKill
             game.Pause();
             yield return Shot("pause-menu");
 
-            // Every stage builds, spawns and renders.
             SaveSystem.Data.unlocked = Balance.I.stages.Count;
             for (int s = 0; s < Balance.I.stages.Count; s++)
             {
@@ -260,14 +248,12 @@ namespace BuzzKill
                 yield return Shot($"stage{s + 1}-side");
             }
 
-            // The whole house from above, with and without its roof.
             game.LoadStage(2);
             game.Play();
             game.spawner.Clear();
             yield return Aerial("house-exterior", true, new Vector3(25, 17, -30));
             yield return Aerial("house-floorplan", false, new Vector3(0, 30, -15));
 
-            // Larvae.
             game.LoadStage(3);
             game.Play();
             game.spawner.Clear();
@@ -285,7 +271,6 @@ namespace BuzzKill
             int gold = SaveSystem.Data.gold;
             Check("selling larvae pays gold", Progress.SellLarvae() > 0 && SaveSystem.Data.gold > gold && SaveSystem.Data.larvaeHeld == 0);
 
-            // Nests, boss, stage clear.
             game.LoadStage(5);
             game.Play();
             game.spawner.Clear();
@@ -310,7 +295,6 @@ namespace BuzzKill
             Check("clearing all missions shows Stage Clear", Game.State == GameState.StageClear);
             yield return Shot("stage-clear");
 
-            // Final stage ends in victory.
             game.LoadStage(6);
             game.Play();
             Missions.Add(Goal.Survive, 120);
@@ -325,7 +309,6 @@ namespace BuzzKill
             Check("zero health is game over", Game.State == GameState.GameOver);
             yield return Shot("game-over");
 
-            // Save round trip and corrupted file handling.
             SaveSystem.Data.gold = 777;
             SaveSystem.Save();
             SaveSystem.Save();
@@ -372,7 +355,7 @@ namespace BuzzKill
 
         IEnumerator Shot(string name)
         {
-            if (Application.isBatchMode) { yield return null; yield break; } // no window, so nothing to capture
+            if (Application.isBatchMode) { yield return null; yield break; }
             yield return new WaitForEndOfFrame();
             yield return null;
             yield return new WaitForEndOfFrame();

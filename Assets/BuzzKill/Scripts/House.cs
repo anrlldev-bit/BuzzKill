@@ -4,24 +4,17 @@ using UnityEngine.Rendering;
 
 namespace BuzzKill
 {
-    // One big house with a backyard and a garden, assembled from the Blender models.
-    //
-    //            garden            z 23..43
-    //            backyard          z  9..23
-    //   bathroom        kitchen    z  0..9
-    //   bedroom         living     z -9..0
-    //   x -10..0        x 0..10
     public class World : MonoBehaviour
     {
         public Vector3 PlayerStart, BossPoint;
-        public Vector3 min, max;          // area of the current stage: insects stay inside it
+        public Vector3 min, max;
         public Vector3 Centre => new Vector3((min.x + max.x) / 2, 0, (min.z + max.z) / 2);
         Transform root, roof, menuBug;
         int stage;
         static Light sun;
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
 
-        const float H = 3.2f; // wall height
+        const float H = 3.2f;
 
         public static void SetQuality(int quality)
         {
@@ -73,7 +66,6 @@ namespace BuzzKill
             l.range = range;
         }
 
-        // A wall from a to b (axis aligned) with optional door openings given as distances from a.
         void Wall(Vector2 a, Vector2 b, Color colour, params float[] doors)
         {
             var dir = (b - a).normalized;
@@ -196,7 +188,6 @@ namespace BuzzKill
             Garden();
             FrontYard();
 
-            // Where each stage is played.
             var areas = new[]
             {
                 (x0: -10f, x1: 0f, z0: -9f, z1: 0f, start: new Vector3(-5, 0, -6.8f)),
@@ -212,7 +203,7 @@ namespace BuzzKill
             max = new Vector3(area.x1, stage < 4 ? H : 3.6f, area.z1);
             PlayerStart = area.start + Vector3.up * 0.05f;
             BossPoint = new Vector3(Centre.x, 2f, Centre.z + (max.z - min.z) * 0.2f);
-            Physics.SyncTransforms(); // sight checks must work before the first physics step
+            Physics.SyncTransforms();
         }
 
         void Sky()
@@ -238,18 +229,17 @@ namespace BuzzKill
             if (Game.I.player != null) Game.I.player.cam.backgroundColor = sky;
         }
 
-        // Walls, doors, ceiling and pitched roof.
         void Shell()
         {
             var outer = new Color(.9f, .84f, .7f);
-            Wall(new Vector2(-10, -9), new Vector2(10, -9), outer, 5f, 15f);    // front: bedroom side door and front door
-            Wall(new Vector2(-10, 9), new Vector2(10, 9), outer, 5f);           // back door from the bathroom
+            Wall(new Vector2(-10, -9), new Vector2(10, -9), outer, 5f, 15f);
+            Wall(new Vector2(-10, 9), new Vector2(10, 9), outer, 5f);
             Wall(new Vector2(-10, -9), new Vector2(-10, 9), outer);
             Wall(new Vector2(10, -9), new Vector2(10, 9), outer);
-            Wall(new Vector2(0, -9), new Vector2(0, 0), new Color(.55f, .68f, .8f), 4.5f);   // bedroom | living
-            Wall(new Vector2(0, 0), new Vector2(10, 0), new Color(.88f, .76f, .55f), 5f);    // living | kitchen
-            Wall(new Vector2(0, 0), new Vector2(0, 9), new Color(.82f, .9f, .9f), 4.5f);     // bathroom | kitchen
-            Wall(new Vector2(-10, 0), new Vector2(0, 0), new Color(.7f, .8f, .85f));         // bedroom | bathroom
+            Wall(new Vector2(0, -9), new Vector2(0, 0), new Color(.55f, .68f, .8f), 4.5f);
+            Wall(new Vector2(0, 0), new Vector2(10, 0), new Color(.88f, .76f, .55f), 5f);
+            Wall(new Vector2(0, 0), new Vector2(0, 9), new Color(.82f, .9f, .9f), 4.5f);
+            Wall(new Vector2(-10, 0), new Vector2(0, 0), new Color(.7f, .8f, .85f));
 
             Doorway(0, -4.5f, false, 1);
             Doorway(5, 0, true, 2);
@@ -265,12 +255,11 @@ namespace BuzzKill
                 var slope = Block(new Vector3(side * 5.2f, H + 1.9f, 0), new Vector3(11.4f, 0.22f, 19.4f), tile, false, false, roof);
                 slope.transform.localRotation = Quaternion.Euler(0, 0, -side * 19);
             }
-            for (int step = 0; step < 8; step++) // stepped gables
+            for (int step = 0; step < 8; step++)
                 foreach (var z in new[] { -9f, 9f })
                     Block(new Vector3(0, H + 0.12f + step * 0.43f + 0.2f, z), new Vector3(19.6f - step * 2.45f, 0.43f, 0.2f), outer, false, false, roof);
             Block(new Vector3(-6, H + 3f, 4), new Vector3(0.9f, 2f, 0.9f), new Color(.5f, .25f, .18f), false, false, roof);
 
-            // Outside windows so the house reads as a house.
             foreach (var x in new[] { -8f, -2f, 2f, 8f }) Prop("Window", x, -9.14f, 0, 1.6f, false);
             foreach (var z in new[] { -4.5f, 4.5f })
             {
@@ -278,13 +267,11 @@ namespace BuzzKill
                 Prop("Window", 10.14f, z, -90, 1.6f, false);
             }
 
-            // Lawn and front path.
             Block(new Vector3(0, -0.14f, 8), new Vector3(60, 0.2f, 90), new Color(.22f, .42f, .15f));
             Block(new Vector3(5, -0.03f, -12), new Vector3(1.6f, 0.02f, 6), new Color(.6f, .56f, .5f), false);
             foreach (var x in new[] { -9f, -7.5f, -1f, 2.5f, 8f }) Prop("Bush", x, -10.2f, x * 33, 0, false);
         }
 
-        // The market lives outside: front yard, plus a side path round to the backyard.
         void FrontYard()
         {
             var stone = new Color(.6f, .56f, .5f);
@@ -304,7 +291,6 @@ namespace BuzzKill
             foreach (var x in new[] { -11f, 11f }) Prop("Tree", x, -15.5f, x * 9);
         }
 
-        // Furniture yaw: 180 backs onto the north wall, 0 onto the south, 90 onto the west, -90 onto the east.
         void Bedroom()
         {
             var warm = new Color(1f, .86f, .65f);
@@ -423,7 +409,6 @@ namespace BuzzKill
             }
         }
 
-        // Fence run with an invisible wall; gapAt leaves an opening for the gate.
         void Fence(Vector2 a, Vector2 b, float gapAt = -100)
         {
             var dir = (b - a).normalized;
@@ -513,7 +498,7 @@ namespace BuzzKill
                 if (Mathf.Abs(x) < 3f) continue;
                 Prop(i % 3 == 0 ? "Tree" : i % 3 == 1 ? "Bush" : "Plant", x, z, i * 71, 0, true, i % 3 == 0 ? 0.9f : 1.2f);
             }
-            for (int i = 0; i < 16; i++) // trees beyond the fence
+            for (int i = 0; i < 16; i++)
             {
                 float z = 10 + i * 2.3f;
                 Prop("Tree", i % 2 == 0 ? -14.5f : 14.5f, z, i * 47, 0, false, 1.1f + (i % 3) * 0.2f);

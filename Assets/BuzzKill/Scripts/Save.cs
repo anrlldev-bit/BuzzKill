@@ -42,7 +42,6 @@ namespace BuzzKill
 
     public static class SaveSystem
     {
-        // Automated tests pass -bksave <folder> so they never touch the real save.
         public static string Folder
         {
             get

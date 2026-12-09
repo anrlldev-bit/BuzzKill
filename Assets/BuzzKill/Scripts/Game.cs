@@ -5,7 +5,6 @@ namespace BuzzKill
 {
     public enum GameState { Menu, Intro, Playing, Paused, Watch, Shop, GameOver, StageClear, Victory }
 
-    // Owns the flow between screens. Gameplay rules live in their own classes.
     public class Game : MonoBehaviour
     {
         public static Game I;
@@ -19,7 +18,6 @@ namespace BuzzKill
         public int stage;
         float clearDelay;
 
-        // The scene is empty on purpose: the game assembles itself from Blender models at runtime.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
