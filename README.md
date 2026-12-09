@@ -56,7 +56,6 @@ Tes otomatis menjalankan game sungguhan, memeriksa 42 hal, dan menyimpan screens
 | `Assets/BuzzKill/Scripts` | Kode C# game |
 | `Assets/BuzzKill/Editor` | Setup proyek (URP, material, scene, build) |
 | `Assets/BuzzKill/Resources` | Model FBX, ikon, dan `Balance.asset` |
-| `Blender/` | Berkas pembuat aset 3D |
 | `Build/` dan `BuzzKill-Windows.zip` | Hasil build Windows |
 | `docs/` | Dokumentasi, laporan, dan screenshot |
 
